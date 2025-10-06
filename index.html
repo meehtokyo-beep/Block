@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🧱 เกมต่อบล็อก Stack Tower 🌸✨</title>
+  <style>
+    body {
+      margin: 0;
+      background: linear-gradient(to bottom, #fbeaff, #dff9fb);
+      overflow: hidden;
+      font-family: "Segoe UI", sans-serif;
+      text-align: center;
+      color: #444;
+    }
+    h1 {
+      color: #ff66b2;
+      margin-top: 10px;
+    }
+    canvas {
+      display: block;
+      margin: 0 auto;
+      background-color: #fff;
+      box-shadow: 0 0 20px rgba(0,0,0,0.1);
+      border-radius: 10px;
+    }
+    #score {
+      font-size: 1.2em;
+      color: #555;
+      margin-top: 10px;
+    }
+    #restart {
+      margin-top: 15px;
+      padding: 10px 20px;
+      font-size: 1em;
+      border: none;
+      background-color: #66ccff;
+      color: white;
+      border-radius: 10px;
+      cursor: pointer;
+      display: none;
+    }
+    #restart:hover {
+      background-color: #33bbff;
+    }
+  </style>
+</head>
+<body>
+  <h1>🧱 Stack Tower 🌸✨</h1>
+  <div id="score">คะแนน: 0</div>
+  <canvas id="gameCanvas" width="400" height="600"></canvas>
+  <button id="restart">🔄 เล่นใหม่อีกครั้ง</button>
+
+  <audio id="placeSound" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_ef1c5e7d1c.mp3"></audio>
+  <audio id="gameOverSound" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_2cce4a74a3.mp3"></audio>
+
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    const scoreDisplay = document.getElementById("score");
+    const restartBtn = document.getElementById("restart");
+    const placeSound = document.getElementById("placeSound");
+    const gameOverSound = document.getElementById("gameOverSound");
+
+    let stack = [];
+    let currentBlock;
+    let direction = 1;
+    let speed = 3;
+    let score = 0;
+    let gameOver = false;
+
+    function randomColor() {
+      const colors = ["#ffb6c1","#b3e0ff","#baffc9","#ffd6a5","#ffccf9","#ffffba"];
+      return colors[Math.floor(Math.random() * colors.length)];
+    }
+
+    function init() {
+      stack = [{x: 150, y: 580, width: 100, color: randomColor()}];
+      currentBlock = {x: 0, y: 550, width: 100, color: randomColor()};
+      score = 0;
+      direction = 1;
+      speed = 3;
+      gameOver = false;
+      restartBtn.style.display = "none";
+      animate();
+    }
+
+    function drawBlock(block) {
+      ctx.fillStyle = block.color;
+      ctx.fillRect(block.x, block.y, block.width, 20);
+      ctx.strokeStyle = "rgba(0,0,0,0.1)";
+      ctx.strokeRect(block.x, block.y, block.width, 20);
+    }
+
+    function placeBlock() {
+      if (gameOver) return;
+      const top = stack[stack.length - 1];
+      const overlap = Math.min(currentBlock.x + currentBlock.width, top.x + top.width) - Math.max(currentBlock.x, top.x);
+
+      if (overlap > 0) {
+        placeSound.play();
+        const newWidth = overlap;
+        const newX = Math.max(currentBlock.x, top.x);
+        stack.push({x: newX, y: top.y - 30, width: newWidth, color: randomColor()});
+        currentBlock = {x: 0, y: top.y - 60, width: newWidth, color: randomColor()};
+        score++;
+        speed += 0.2;
+      } else {
+        gameOver = true;
+        gameOverSound.play();
+        restartBtn.style.display = "inline-block";
+      }
+    }
+
+    function animate() {
+      if (gameOver) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      stack.forEach(drawBlock);
+      drawBlock(currentBlock);
+
+      currentBlock.x += direction * speed;
+      if (currentBlock.x + currentBlock.width > canvas.width || currentBlock.x < 0) {
+        direction *= -1;
+      }
+
+      scoreDisplay.textContent = `คะแนน: ${score}`;
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener("click", placeBlock);
+    restartBtn.addEventListener("click", init);
+
+    init();
+  </script>
+</body>
+</html>
